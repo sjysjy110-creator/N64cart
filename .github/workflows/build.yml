@@ -19,14 +19,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: raspberrypi/pico-sdk
-          ref: 1.5.1
           path: pico-sdk
           submodules: recursive
 
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential python3
 
       - name: Build pico (NTSC)
         env:
@@ -34,7 +33,7 @@ jobs:
         run: |
           mkdir -p build-pico && cd build-pico
           cmake ../n64cart/fw -DBOARD=pico -DREGION=ntsc
-          make -j$(nproc)
+          make
 
       - name: Build pico-lite (NTSC)
         env:
@@ -42,7 +41,7 @@ jobs:
         run: |
           mkdir -p build-pico-lite && cd build-pico-lite
           cmake ../n64cart/fw -DBOARD=pico-lite -DREGION=ntsc
-          make -j$(nproc)
+          make
 
       - name: Upload UF2 Artifacts
         uses: actions/upload-artifact@v4
