@@ -21,8 +21,9 @@ jobs:
 
       - name: Clone Pico SDK
         run: |
-          git clone --depth 1 --branch 2.0.0 https://github.com $HOME/pico-sdk
-          git -C $HOME/pico-sdk submodule update --init
+          REPO="raspberrypi/pico-sdk"
+          git clone --depth 1 --branch 2.0.0 "https://github.com{REPO}.git" "$HOME/pico-sdk"
+          git -C "$HOME/pico-sdk" submodule update --init
 
       - name: Build pico (NTSC)
         env:
