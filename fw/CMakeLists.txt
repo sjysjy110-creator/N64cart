@@ -167,3 +167,5 @@ target_include_directories(n64cart PUBLIC
 
 # create map/bin/hex/uf2 file etc.
 pico_add_extra_outputs(n64cart)
+target_compile_definitions(n64cart PRIVATE PICO_EMBED_XIP_SETUP=1)
+target_compile_definitions(bs2_default PRIVATE PICO_FLASH_SPI_CLKDIV=4)
