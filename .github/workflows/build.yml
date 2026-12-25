@@ -50,5 +50,3 @@ jobs:
           path: |
             build-pico/n64cart.uf2
             build-pico-lite/n64cart.uf2
-target_compile_definitions(n64cart PRIVATE PICO_EMBED_XIP_SETUP=1)
-target_compile_definitions(bs2_default PRIVATE PICO_FLASH_SPI_CLKDIV=4)
