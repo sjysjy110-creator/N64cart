@@ -247,10 +247,10 @@ void flash_quad_gpio_init(void)
 
     xflash_do_cmd(0x06, NULL, NULL, 0);
 
-    buf_in[0] = 0x40;
-    xflash_do_cmd(0x01, buf_in, NULL, 1);
+    buf_in[0] = 0x02;
+    xflash_do_cmd(0x31, buf_in, NULL, 1);
 
-    xflash_do_cmd(0x05, NULL, buf_out, 2);
+    xflash_do_cmd(0x35, NULL, buf_out, 1);
 
     // Set pad configuration:
     // - SCLK 8mA drive, no slew limiting
@@ -305,7 +305,7 @@ void flash_quad_cont_read_mode(void)
 
     ssi_hw->spi_ctrlr0 = (ADDR_L << SSI_SPI_CTRLR0_ADDR_L_LSB) |   /* (Address + mode bits) / 4 */
                          (4 << SSI_SPI_CTRLR0_WAIT_CYCLES_LSB) |        /* Hi-Z dummy clocks following address + mode */
-                         (SSI_SPI_CTRLR0_INST_L_VALUE_8B << SSI_SPI_CTRLR0_INST_L_LSB) | /* 8-bit instruction */
+                         (SSI_CTRLR0_INST_L_VALUE_8B << SSI_SPI_CTRLR0_INST_L_LSB) | /* 8-bit instruction */
                          (SSI_SPI_CTRLR0_TRANS_TYPE_VALUE_1C2A   /* Send Command in serial mode then address in Quad I/O mode */
                           << SSI_SPI_CTRLR0_TRANS_TYPE_LSB);
 
@@ -336,7 +336,7 @@ void flash_quad_cont_read_mode(void)
                          | /* Mode bits to keep flash in continuous read mode */
                          (ADDR_L << SSI_SPI_CTRLR0_ADDR_L_LSB) |    /* (Address + mode bits) / 4 */
                          (4 << SSI_SPI_CTRLR0_WAIT_CYCLES_LSB) |        /* Hi-Z dummy clocks following address + mode */
-                         (SSI_SPI_CTRLR0_INST_L_VALUE_NONE << SSI_SPI_CTRLR0_INST_L_LSB)
+                         (SSI_CTRLR0_INST_L_VALUE_NONE << SSI_SPI_CTRLR0_INST_L_LSB)
                          |       /* Do not send a command, instead send XIP_CMD as mode bits after address */
                          (SSI_SPI_CTRLR0_TRANS_TYPE_VALUE_2C2A   /* Send Address in Quad I/O mode (and Command but that is zero bits long) */
                           << SSI_SPI_CTRLR0_TRANS_TYPE_LSB);
@@ -352,29 +352,3 @@ void flash_quad_read(uint32_t addr, uint8_t * buffer, uint32_t len)
 
     while (len > 0) {
         uint32_t words = (len + 1) >> 1;
-        if (words > FLASH_QUAD_BURST_WORDS) {
-            words = FLASH_QUAD_BURST_WORDS;
-        }
-
-        flash_quad_burst_start(addr, words - 1, &cur_ndf);
-        for (uint32_t i = 0; i < words; i++) {
-            uint16_t w = flash_quad_burst_get16();
-            if (len > 0) {
-                *buffer++ = (uint8_t)(w >> 8);
-                len--;
-            }
-            if (len > 0) {
-                *buffer++ = (uint8_t)(w & 0xff);
-                len--;
-            }
-        }
-        addr += words << 1;
-    }
-
-    flash_quad_burst_drain();
-    if (cur_ndf != FLASH_QUAD_BURST_WORDS - 1) {
-        ssi_hw->ssienr = 0;
-        ssi_hw->ctrlr1 = FLASH_QUAD_BURST_WORDS - 1;
-        ssi_hw->ssienr = 1;
-    }
-}
