@@ -12,33 +12,36 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          path: n64cart
+          submodules: recursive
+
+      - name: Checkout Pico SDK
+        uses: actions/checkout@v4
+        with:
+          repository: raspberrypi/pico-sdk
+          ref: 1.5.1
+          path: pico-sdk
           submodules: recursive
 
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential python3 git
-
-      - name: Clone Pico SDK
-        run: |
-          REPO="raspberrypi/pico-sdk"
-          git clone --depth 1 --branch 2.0.0 "https://github.com{REPO}.git" "$HOME/pico-sdk"
-          git -C "$HOME/pico-sdk" submodule update --init
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential
 
       - name: Build pico (NTSC)
         env:
-          PICO_SDK_PATH: ${{ runner.home }}/pico-sdk
+          PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
         run: |
           mkdir -p build-pico && cd build-pico
-          cmake ../fw -DBOARD=pico -DREGION=ntsc
+          cmake ../n64cart/fw -DBOARD=pico -DREGION=ntsc
           make -j$(nproc)
 
       - name: Build pico-lite (NTSC)
         env:
-          PICO_SDK_PATH: ${{ runner.home }}/pico-sdk
+          PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
         run: |
           mkdir -p build-pico-lite && cd build-pico-lite
-          cmake ../fw -DBOARD=pico-lite -DREGION=ntsc
+          cmake ../n64cart/fw -DBOARD=pico-lite -DREGION=ntsc
           make -j$(nproc)
 
       - name: Upload UF2 Artifacts
