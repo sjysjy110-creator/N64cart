@@ -352,3 +352,29 @@ void flash_quad_read(uint32_t addr, uint8_t * buffer, uint32_t len)
 
     while (len > 0) {
         uint32_t words = (len + 1) >> 1;
+        if (words > FLASH_QUAD_BURST_WORDS) {
+            words = FLASH_QUAD_BURST_WORDS;
+        }
+
+        flash_quad_burst_start(addr, words - 1, &cur_ndf);
+        for (uint32_t i = 0; i < words; i++) {
+            uint16_t w = flash_quad_burst_get16();
+            if (len > 0) {
+                *buffer++ = (uint8_t)(w >> 8);
+                len--;
+            }
+            if (len > 0) {
+                *buffer++ = (uint8_t)(w & 0xff);
+                len--;
+            }
+        }
+        addr += words << 1;
+    }
+
+    flash_quad_burst_drain();
+    if (cur_ndf != FLASH_QUAD_BURST_WORDS - 1) {
+        ssi_hw->ssienr = 0;
+        ssi_hw->ctrlr1 = FLASH_QUAD_BURST_WORDS - 1;
+        ssi_hw->ssienr = 1;
+    }
+}
