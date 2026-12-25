@@ -1,0 +1,49 @@
+name: Build N64cart UF2
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential python3 git
+
+      - name: Clone Pico SDK
+        run: |
+          git clone --depth 1 --branch 2.0.0 https://github.com $HOME/pico-sdk
+          git -C $HOME/pico-sdk submodule update --init
+
+      - name: Build pico (NTSC)
+        env:
+          PICO_SDK_PATH: ${{ runner.home }}/pico-sdk
+        run: |
+          mkdir -p build-pico && cd build-pico
+          cmake ../fw -DBOARD=pico -DREGION=ntsc
+          make -j$(nproc)
+
+      - name: Build pico-lite (NTSC)
+        env:
+          PICO_SDK_PATH: ${{ runner.home }}/pico-sdk
+        run: |
+          mkdir -p build-pico-lite && cd build-pico-lite
+          cmake ../fw -DBOARD=pico-lite -DREGION=ntsc
+          make -j$(nproc)
+
+      - name: Upload UF2 Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: n64cart-pico-uf2
+          path: |
+            build-pico/n64cart.uf2
+            build-pico-lite/n64cart.uf2
