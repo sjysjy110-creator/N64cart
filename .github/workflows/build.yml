@@ -27,12 +27,18 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential python3
 
+      - name: Apply BoyaMicro Flash Settings
+        run: |
+          echo "" >> n64cart/fw/CMakeLists.txt
+          echo "target_compile_definitions(n64cart PRIVATE PICO_EMBED_XIP_SETUP=1)" >> n64cart/fw/CMakeLists.txt
+          echo "target_compile_definitions(bs2_default PRIVATE PICO_FLASH_SPI_CLKDIV=4 PICO_BOOT_STAGE2_CHOOSE_GENERIC_03H=1)" >> n64cart/fw/CMakeLists.txt
+
       - name: Build pico (NTSC)
         env:
           PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
         run: |
           mkdir -p build-pico && cd build-pico
-          cmake ../n64cart/fw -DBOARD=pico -DREGION=ntsc -DCMAKE_C_FLAGS="-DPICO_FLASH_SPI_CLKDIV=4 -DPICO_EMBED_XIP_SETUP=1 -DPICO_BOOT_STAGE2_CHOOSE_GENERIC_03H=1"
+          cmake ../n64cart/fw -DBOARD=pico -DREGION=ntsc
           make
 
       - name: Build pico-lite (NTSC)
@@ -40,7 +46,7 @@ jobs:
           PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
         run: |
           mkdir -p build-pico-lite && cd build-pico-lite
-          cmake ../n64cart/fw -DBOARD=pico-lite -DREGION=ntsc -DCMAKE_C_FLAGS="-DPICO_FLASH_SPI_CLKDIV=4 -DPICO_EMBED_XIP_SETUP=1 -DPICO_BOOT_STAGE2_CHOOSE_GENERIC_03H=1"
+          cmake ../n64cart/fw -DBOARD=pico-lite -DREGION=ntsc
           make
 
       - name: Upload UF2 Artifacts
