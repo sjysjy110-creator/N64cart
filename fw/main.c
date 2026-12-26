@@ -367,6 +367,7 @@ int main(void)
     gpio_pull_up(N64_CIC_DCLK);
     gpio_pull_up(N64_CIC_DIO);
     gpio_pull_up(N64_SI_DATA);
+    gpio_pull_down(N64_COLD_RESET);
 
 #ifndef N64CART_RP2040_PICO
     gpio_init(N64_SI_CLK);
