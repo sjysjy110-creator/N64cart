@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 3.12)
 set(PICO_COPY_TO_RAM 1)
 
 if(NOT DEFINED BOARD)
-    set(BOARD "v3")
+    set(BOARD "pico-lite")
 endif()
 
 if(${BOARD} STREQUAL "pico")
