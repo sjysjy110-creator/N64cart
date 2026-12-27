@@ -31,7 +31,7 @@ jobs:
         run: |
           echo "" >> n64cart/fw/CMakeLists.txt
           echo "target_compile_definitions(n64cart PRIVATE PICO_EMBED_XIP_SETUP=1)" >> n64cart/fw/CMakeLists.txt
-          echo "target_compile_definitions(bs2_default PRIVATE PICO_FLASH_SPI_CLKDIV=4 PICO_BOOT_STAGE2_CHOOSE_GENERIC_03H=1)" >> n64cart/fw/CMakeLists.txt
+          echo "target_compile_definitions(bs2_default PRIVATE PICO_FLASH_SPI_CLKDIV=4" >> n64cart/fw/CMakeLists.txt
 
       - name: Build pico (NTSC)
         env:
