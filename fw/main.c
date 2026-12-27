@@ -354,7 +354,7 @@ static void core1_boot_and_pi(void)
 
 int main(void)
 {
-    for (int i = 0; i <= 28; i++) {
+    for (int i = 0; i <= 27; i++) {
         gpio_init(i);
         gpio_set_dir(i, GPIO_IN);
         gpio_set_pulls(i, false, false);
@@ -369,8 +369,10 @@ int main(void)
     gpio_pull_up(N64_SI_DATA);
     gpio_pull_down(N64_COLD_RESET);
 
-#ifndef N64CART_RP2040_PICO
     gpio_init(N64_SI_CLK);
+    gpio_set_dir(N64_SI_CLK, GPIO_IN);
+    gpio_set_pulls(N64_SI_CLK, false, false);
+    
     gpio_init(N64_SI_DATA);
 
     gpio_init(N64_NMI);
@@ -379,7 +381,6 @@ int main(void)
     gpio_pull_up(N64_INT);
     gpio_put(N64_INT, 1);
     gpio_set_dir(N64_INT, GPIO_OUT);
-#endif
 
     // disable XIP cache SRAM and exit XIP once without re-running boot2
     hw_clear_bits(&xip_ctrl_hw->ctrl, XIP_CTRL_EN_BITS);
