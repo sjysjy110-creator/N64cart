@@ -36,7 +36,7 @@ static const struct flash_chip flash_chip[] = {
     { 0xef, 0x4020, 64, 364000, VREG_VOLTAGE_1_20, "W25Q512" },
     { 0xef, 0x4019, 32, 364000, VREG_VOLTAGE_1_20, "W25Q256" },
     { 0xef, 0x4018, 16, 364000, VREG_VOLTAGE_1_20, "W25Q128" },
-    { 0x68, 0x4018, 16, 240000, VREG_VOLTAGE_1_20, "BY25Q128ES" },
+    { 0x68, 0x4018, 16, 200000, VREG_VOLTAGE_1_20, "BY25Q128ES" },
     { 0xef, 0x4017, 8, 364000, VREG_VOLTAGE_1_20, "W25Q64" },
     { 0xef, 0x4016, 4, 364000, VREG_VOLTAGE_1_20, "W25Q32" },
     { 0xef, 0x4015, 2, 364000, VREG_VOLTAGE_1_20, "W25Q16" },
