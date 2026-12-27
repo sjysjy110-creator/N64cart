@@ -354,7 +354,7 @@ static void core1_boot_and_pi(void)
 
 int main(void)
 {
-    for (int i = 0; i <= 27; i++) {
+    for (int i = 0; i <= 28; i++) {
         gpio_init(i);
         gpio_set_dir(i, GPIO_IN);
         gpio_set_pulls(i, false, false);
