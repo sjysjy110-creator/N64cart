@@ -27,12 +27,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y cmake gcc-arm-none-eabi libnewlib-arm-none-eabi build-essential python3
 
-      - name: Apply BoyaMicro Flash Settings
-        run: |
-          echo "" >> n64cart/fw/CMakeLists.txt
-          echo "target_compile_definitions(n64cart PRIVATE PICO_EMBED_XIP_SETUP=1)" >> n64cart/fw/CMakeLists.txt
-          echo "target_compile_definitions(bs2_default PRIVATE PICO_FLASH_SPI_CLKDIV=4" >> n64cart/fw/CMakeLists.txt
-
       - name: Build pico (NTSC)
         env:
           PICO_SDK_PATH: ${{ github.workspace }}/pico-sdk
